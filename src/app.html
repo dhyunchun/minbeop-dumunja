@@ -1723,13 +1723,13 @@ function renderEx(){
   main.innerHTML=tocPanel()+'<section class="panel"><h2>섞어서 보기</h2><div class="exhome">'+
     box("case","사례","안 본 사례에 다시 볼 사례가 몇 개씩 섞여 나와요. 관련 두문자를 배운 사례만 열려요.",!settings().showOx)+
     (settings().showOx?oxBox():'')+
-    '</div><label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.85rem"><input type="checkbox" id="exall"'+(settings().exAll?' checked':'')+'> 아직 배우지 않은 두문자의 사례도 열기</label></section>'+unitPanel()+listenPanel();
+    '</div><label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.85rem"><input type="checkbox" id="exall"'+(settings().exAll?' checked':'')+'> 아직 배우지 않은 두문자의 사례도 열기</label></section>'+(UNIT_PANEL?unitPanel():'')+listenPanel();
   main.querySelectorAll("[data-ex]").forEach(function(b){b.onclick=function(){exStart(b.dataset.ex,false);};});
   main.querySelectorAll("[data-exw]").forEach(function(b){b.onclick=function(){exStart(b.dataset.exw,true);};});
   main.querySelectorAll("[data-exclr]").forEach(function(b){b.onclick=function(){var pt=b.dataset.exclr;if(exClrArm===pt)exClearPart(pt);else{exClrArm=pt;render();}};});
   var exre=document.getElementById("exre");if(exre)exre.ontoggle=function(){try{localStorage.setItem("minbeop-ex-re",exre.open?"1":"0");}catch(e){}};
   document.getElementById("exall").onchange=function(e){settings().exAll=e.target.checked;scheduleSave();render();};
-  bindTocPanel();bindUnitPanel();bindListenPanel();bindOxBox();foldPanels();
+  bindTocPanel();if(UNIT_PANEL)bindUnitPanel();bindListenPanel();bindOxBox();foldPanels();
 }
 /* 연습 탭의 큰 상자(섞어서 풀기·단원별 연습·듣기 모드)를 접었다 폈다. 처음엔 섞어서 보기만 펼쳐 둔다. 기기에만 기억. */
 var FOLD_KEY="minbeop-ex-open";
@@ -1741,6 +1741,7 @@ function foldPanels(){var o=exOpenMap();
     function tg(){var m=exOpenMap(),now=sec.classList.contains("folded");m[k]=now;try{localStorage.setItem(FOLD_KEY,JSON.stringify(m));}catch(e){}sec.classList.toggle("folded",!now);bt.setAttribute("aria-expanded",String(now));}
     t.onclick=tg;});}
 /* ---------- 단원별 연습: 고른 단원은 계정에 저장돼 다음에도 그대로 ---------- */
+var UNIT_PANEL=false; // 2026-11-29 사용자 요청으로 잠시 끔(책을 펴고 볼 기능이라). true로 바꾸면 다시 보인다
 var unitOpenPart=null;
 function unitIndex(){ // 편 → 단원 목록(카드 순서) + 단원별 문제 수
   var parts=[],pm={};
