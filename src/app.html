@@ -118,7 +118,7 @@ main{padding-top:16px}
 .exhome{display:grid;gap:10px}
 .exbox{padding:14px;border-radius:12px;background:var(--paper)}.exbox.flat{padding:0;background:none}details.more{display:inline}details.more summary{display:inline;cursor:pointer;color:var(--accent);list-style:none}details.more summary::-webkit-details-marker{display:none}details.more[open]{display:block;margin-top:4px}
 .exbox h3{margin:0 0 4px;font-size:1rem}
-.tocctl{gap:6px;margin:4px 0 10px}.tocctl .btn{flex:1;padding:8px 4px;font-size:.85rem;white-space:nowrap}
+.tsubj{margin:0 0 10px}.tocctl{gap:6px;margin:4px 0 10px}.tocctl .btn{flex:1;padding:8px 4px;font-size:.85rem;white-space:nowrap}
 .tt{list-style:none;margin:0;padding:0}
 .tt.lv0{border-top:1px solid var(--rule)}.tt.lv0>li{border-bottom:1px solid var(--rule)}
 .tt .tt{padding-left:16px;margin:0 0 6px 7px;border-left:1px solid var(--rule)}
@@ -1641,9 +1641,11 @@ function bindOxBox(){main.querySelectorAll("[data-ox]").forEach(function(b){b.on
   main.querySelectorAll("[data-oxun]").forEach(function(b){b.onclick=function(){var x=OX.filter(function(y){return y.id===b.dataset.oxun;})[0];if(x)oxToggleStar(x);};});}
 /* ---------- 목차 외우기(연습 탭): 접힌 목차 나무. 펼치기 전에 아래 목차를 떠올려 보고, 눌러서 확인한다. 채점·순서 없음(2026-11-27) ---------- */
 var TOC=[];try{TOC=JSON.parse(document.getElementById("toc-data").textContent)||[];}catch(e){TOC=[];}
-var tocPart=null,tocExp={};
+var tocSubj=null,tocPart=null,tocExp={};
+try{tocSubj=localStorage.getItem("minbeop-toc-subj");}catch(e){}
 try{localStorage.removeItem("minbeop-toc-last");}catch(e){}
-(function idx(){function walk(n,key){n._key=key;(n.k||[]).forEach(function(k,j){k._no=j+1;walk(k,key+"/"+j);});}TOC.forEach(function(p,i){walk(p,"p"+i);});})();
+(function idx(){function walk(n,key){n._key=key;(n.k||[]).forEach(function(k,j){k._no=j+1;walk(k,key+"/"+j);});}TOC.forEach(function(S,si){(S.p||[]).forEach(function(p,i){walk(p,"s"+si+"p"+i);});});})();
+var TOC_NOTE={"민법":"여러 기본서에 공통된 재산법 골격이에요.","형법총론":"이주원 『형법총론』 목차예요."};
 function tocShort(p){return p.replace(/^제\d편 /,"");}
 function tocNode(n,lv){
   var kids=n.k||[],no='<span class="no">'+n._no+'.</span>',d=n.d?'<span class="d">'+esc(n.d)+'</span>':'';
@@ -1652,15 +1654,19 @@ function tocNode(n,lv){
 }
 function tocPanel(){
   if(!TOC.length)return "";
-  var P=null;TOC.forEach(function(x){if(x.t===tocPart)P=x;});if(!P){P=TOC[0];tocPart=P.t;}
-  return '<section class="panel tocp"><h2>목차 외우기</h2><p class="muted" style="margin-top:0">제목을 누르면 아래 목차가 펼쳐져요. 펼치기 전에 「아래 n개」를 먼저 떠올려 보세요.</p>'+
-    '<div class="ptabs" role="tablist">'+TOC.map(function(x){return '<button role="tab" data-tp="'+esc(x.t)+'" aria-selected="'+(x===P)+'">'+esc(tocShort(x.t).replace("채권총론","채총").replace("채권각론","채각"))+'</button>';}).join("")+'</div>'+
+  var S=null;TOC.forEach(function(x){if(x.s===tocSubj)S=x;});if(!S){S=TOC[0];tocSubj=S.s;}
+  var P=null;S.p.forEach(function(x){if(x.t===tocPart)P=x;});if(!P){P=S.p[0];tocPart=P.t;}
+  return '<section class="panel tocp"><h2>목차 외우기</h2>'+
+    (TOC.length>1?'<div class="seg tsubj" role="group" aria-label="과목">'+TOC.map(function(x){return '<button data-ts="'+esc(x.s)+'" aria-pressed="'+(x===S)+'">'+esc(x.s)+'</button>';}).join("")+'</div>':'')+
+    '<p class="muted" style="margin-top:0">'+esc(TOC_NOTE[S.s]||"")+' 제목을 누르면 아래 목차가 펼쳐져요. 펼치기 전에 「아래 n개」를 먼저 떠올려 보세요.</p>'+
+    '<div class="ptabs" role="tablist">'+S.p.map(function(x){return '<button role="tab" data-tp="'+esc(x.t)+'" aria-selected="'+(x===P)+'">'+esc(tocShort(x.t).replace("채권총론","채총").replace("채권각론","채각"))+'</button>';}).join("")+'</div>'+
     '<div class="row tocctl"><button class="btn" id="tcol">모두 접기</button><button class="btn" id="texp1">한 단계씩 펼치기</button><button class="btn" id="texp">모두 펼치기</button></div>'+
     '<ol class="tt lv0">'+(P.k||[]).map(function(k){return tocNode(k,0);}).join("")+'</ol></section>';
 }
 function bindTocPanel(){
   var box=main.querySelector(".tocp");if(!box)return;
   box.querySelectorAll("[data-tp]").forEach(function(b){b.onclick=function(){tocPart=b.dataset.tp;render();};});
+  box.querySelectorAll("[data-ts]").forEach(function(b){b.onclick=function(){tocSubj=b.dataset.ts;tocPart=null;try{localStorage.setItem("minbeop-toc-subj",tocSubj);}catch(e){}render();};});
   box.querySelectorAll("details[data-k]").forEach(function(d){d.addEventListener("toggle",function(){if(d.open)tocExp[d.dataset.k]=1;else delete tocExp[d.dataset.k];});});
   var all=function(){return [].slice.call(box.querySelectorAll("details[data-k]"));};
   document.getElementById("tcol").onclick=function(){all().forEach(function(d){d.open=false;});};

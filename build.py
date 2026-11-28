@@ -24,7 +24,7 @@ for c in cards:
         assert k in c, f"{c.get('id')} 카드에 {k} 가 없어요"
 
 # 목차 외우기(연습 탭): src/toc.txt 개요를 트리로 읽어 __TOC__ 자리에 넣는다. 두문자 카드와는 따로.
-def parse_toc(text):
+def parse_toc(text, expand=True):
     """들여쓰기 개요를 트리로 읽는다. 하위가 있는 줄의 제목이 같은 편의 앞선 '잎'과 같으면 그 잎을 펼친 것으로 본다."""
     lines=[]
     for raw in text.splitlines():
@@ -38,7 +38,7 @@ def parse_toc(text):
         while stack and stack[-1][0]>=d: stack.pop()
         parent=stack[-1][1] if stack else None
         node=None
-        if has_kids and d>0:
+        if expand and has_kids and d>0:
             part=stack[0][1]["title"]
             cand=[n for n in leaves.get((part,title),[]) if not n["kids"] and n is not parent]
             if cand: node=cand[-1]; leaves[(part,title)].remove(node)
@@ -58,9 +58,16 @@ def toc_json(n, path):
         o["k"] = [toc_json(k, p) for k in n["kids"]]
         if len(n["kids"]) >= 2: o["i"] = "t-" + hashlib.md5(" › ".join(p).encode()).hexdigest()[:8]
     return o
-tocp = root / "src" / "toc.txt"
-toc = [toc_json(n, []) for n in parse_toc(tocp.read_text(encoding="utf-8"))] if tocp.exists() else []
-assert all(t["t"] in {c["part"] for c in cards} for t in toc), "목차의 편 이름이 카드와 달라요"
+# 과목별 목차: 민법은 직접 만든 공통 골격(펼침 규칙 사용), 형법총론은 이주원 『형법총론』의 공개 목차(들여쓰기 그대로)
+toc = []
+for subj, fn, expand in (("민법", "toc.txt", True), ("형법총론", "toc_hyeong.txt", False)):
+    tp = root / "src" / fn
+    if not tp.exists():
+        continue
+    parts = [toc_json(n, []) for n in parse_toc(tp.read_text(encoding="utf-8"), expand)]
+    if subj == "민법":
+        assert all(t["t"] in {c["part"] for c in cards} for t in parts), "목차의 편 이름이 카드와 달라요"
+    toc.append({"s": subj, "p": parts})
 tocdata = json.dumps(toc, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 data = json.dumps(cards, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = (root / "src" / "app.html").read_text(encoding="utf-8")
