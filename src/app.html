@@ -369,7 +369,9 @@ var LS_KEY="minbeop-dumunja-v1";
 function now(){return Date.now();}
 function dayKey(t){var d=new Date(t-ROLL_HOUR*3600000);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayEnd(t){var d=new Date(t-ROLL_HOUR*3600000);d.setHours(0,0,0,0);return d.getTime()+DAY+ROLL_HOUR*3600000;}
-function settings(){var s=state.settings;if(typeof s.retention!=="number")s.retention=DEFAULTS.retention;if(typeof s.newPerDay!=="number")s.newPerDay=DEFAULTS.newPerDay;if(!s.dirs)s.dirs={g:true,n:true};if(!s.parts)s.parts={};migrateParts(s.parts);if(!state.custom)state.custom={};if(!state.susp)state.susp={};if(!state.flag)state.flag={};applyWeights(s.w);return s;}
+function settings(){var s=state.settings;if(typeof s.retention!=="number")s.retention=DEFAULTS.retention;if(typeof s.newPerDay!=="number")s.newPerDay=DEFAULTS.newPerDay;if(!s.dirs)s.dirs={g:true,n:true};if(!s.parts)s.parts={};migrateParts(s.parts);if(!state.custom)state.custom={};if(!state.susp)state.susp={};if(!state.flag)state.flag={};if(!s.mg1){s.mg1=1;SUSP_MG1.forEach(function(id){state.susp[id]=true;});}applyWeights(s.w);return s;}
+/* 2026-12-01 사용자 결정: 14개년 모의 사례형·선택형 기출 근거가 거의 없는 카드 11장을 한 번만 보류로 돌린다(카드 탭에서 다시 켤 수 있음). */
+var SUSP_MG1=["7de6031c","375e80cd","x179a01","xc38388c","x7289711","xab76580","x3661d63","20b59507","67d1b886","9e0a6ca0","847a5f39"];
 function partOn(p){return settings().parts[p]!==false;}
 function migrateParts(ps){ // 계약·법정채권 편을 '제4편 채권각론'으로 합침
   var o1="제3편 계약",o2="제3편 법정채권";
