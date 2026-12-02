@@ -1639,7 +1639,7 @@ function oxBox(){
   function sh(pt){return pt.replace(/^제\d편 /,"").replace("채권총론","채총").replace("채권각론","채각");}
   function fold(id,key,title,cnt,body){var op=false;try{op=localStorage.getItem(key)==="1";}catch(e){}
     return '<details class="exre" id="'+id+'" data-k="'+key+'"'+(op?' open':'')+'><summary>'+title+' <span class="muted">'+cnt+'</span></summary>'+body+'</details>';}
-  return '<div class="exbox"><h3>변시 기출 OX</h3><p>변시 1~15회 선택형 '+(curSubj()==='형법'?'형법 지문(13회 제외)':'민법 지문')+'을 O·X로 풀어요.<br><span style="font-variant-numeric:tabular-nums">'+open.length+' / '+all+'지문 열림 · '+re.length+'지문 풀어 봄</span></p><div class="row">'+
+  return '<div class="exbox"><h3>변시 기출 OX</h3><p>변시 1~15회 선택형 '+(curSubj()==='형법'?'형법 지문':'민법 지문')+'을 O·X로 풀어요.<br><span style="font-variant-numeric:tabular-nums">'+open.length+' / '+all+'지문 열림 · '+re.length+'지문 풀어 봄</span></p><div class="row">'+
     (open.length?'<button class="btn primary" data-ox="">'+Math.min(OX_N,open.length)+'지문 풀기</button>':'<span class="muted" style="font-size:.85rem">그 단원의 두문자를 하나라도 배우면 열려요</span>')+
     (wrong.length?'<button class="btn" data-oxw="1">틀린 지문 '+wrong.length+'개</button>':'')+'</div>'+
     (re.length?fold("oxrefold","minbeop-ox-re","풀어 본 지문 다시 풀기",re.length+'지문','<div class="row">'+
