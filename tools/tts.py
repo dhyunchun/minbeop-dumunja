@@ -4,7 +4,7 @@
   발음 다듬기(쉼, 띄어 읽기)는 여기서만 하므로 바꿔도 앱은 그대로 두면 된다(대신 전체를 새로 만든다).
 - src/tts_extra.json 의 {"acr": [...]} 는 앱에서 직접 고친 두문자(이슈로 요청된 것)도 만든다.
 - 이미 있는 파일은 다시 만들지 않는다(카드 문구를 고친 부분만 새로 만든다). 더 이상 쓰지 않는 파일은 지운다.
-- static/ox.json(변시 기출 OX)의 사실관계(c)·지문(q)·정답 안내(acr)·해설(mean)도 만든다. 앱의 oxRow 와 맞춰야 한다.
+- (2026-12-02부터 안 만듦) static/ox.json(변시 기출 OX)의 사실관계(c)·지문(q)·정답 안내(acr)·해설(mean)도 만든다. 앱의 oxRow 와 맞춰야 한다.
   OX 파일 목록은 manifest 의 "ox" 에 따로 적고, build.py 가 배포용 ox.json 의 "aud" 로 옮긴다(앱 첫 화면을 가볍게).
 - 목소리를 바꾸면 전부 새로 만든다.
 환경변수: GOOGLE_TTS_KEY(필수, API 키)
@@ -143,10 +143,7 @@ def main():
             if a.strip():
                 want[key("acr", a.strip())] = markup("acr", a.strip())
     card_keys = sorted(want)
-    ox_want = {}
-    for part, raw in ox_texts():
-        ox_want[key(part, raw)] = ox_markup(raw)
-    want.update(ox_want)
+    ox_want = {}  # 2026-12-02 기출 OX 음성은 만들지 않기로 함(앱은 기기 음성으로 읽음)
     outdir.mkdir(parents=True, exist_ok=True)
     man_p = outdir / "manifest.json"
     man = json.loads(man_p.read_text(encoding="utf-8")) if man_p.exists() else {}
