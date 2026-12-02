@@ -350,4 +350,4 @@ cd _site && python3 -m http.server 8765 &   # 로컬 확인
 ## 2026-12-02 기출 OX 음성 파일 없앰
 - 사용자 요청: OX 듣기 음성은 너무 많음 → static/audio 에서 OX mp3 2,782개 삭제, manifest "ox" 는 [].
 - tools/tts.py 는 이제 OX 문장을 만들지 않음(ox_want 비움). tts.yml 트리거에서 static/ox.json 도 뺌. 카드 음성(1,044개)은 그대로.
-- 앱의 OX 「듣기로 복습」은 남아 있고 기기 음성(speechSynthesis)으로 읽음. 옛 mp3 는 git 기록에는 남아 있음.
+- 연습 탭 OX 「듣기로 복습」 접기 상자도 뺌(OX 듣기 코드 oxListen 등은 남아 있으나 들어가는 버튼 없음). 옛 mp3 는 git 기록에 남겨 둠(기록 정리 안 하기로).

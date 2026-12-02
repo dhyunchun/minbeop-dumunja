@@ -1646,10 +1646,6 @@ function oxBox(){
       parts.map(function(pt){var n=oxPool(pt,"re").length;return n?'<button class="btn" data-oxre="'+esc(pt)+'">'+esc(sh(pt))+' '+n+'</button>':'';}).join("")+
       '<button class="btn primary" data-oxre="">한번에 '+Math.min(OX_N,re.length)+'지문</button></div>'+
       '<p class="oxclr">풀이 기록 지우기: '+parts.map(function(pt){var n=oxPool(pt,"re").length;return n?'<button class="link" data-oxclr="'+esc(pt)+'">'+(oxClrArm===pt?'한 번 더 누르면 '+esc(sh(pt))+' '+n+'지문 기록이 지워져요':esc(sh(pt)))+'</button>':'';}).filter(Boolean).join(" · ")+'</p>'):'')+
-    (open.length?fold("oxlsfold","minbeop-ox-ls","듣기로 복습",open.length+'지문','<p>지문을 읽고 잠시 뒤 O·X와 해설을 들려줘요.'+(AUDIO[audioKey("acr",OX_SAY[1])]?' 화면을 꺼도 이어져요.':' 화면을 켜 두세요.')+'</p><div class="row">'+
-      '<button class="btn primary" data-ls="ox:rand:20">무작위 '+Math.min(20,open.length)+'지문</button>'+(wrong.length?'<button class="btn" data-ls="ox:wrong">틀린 지문 '+wrong.length+'</button>':'')+(star.length?'<button class="btn" data-ls="ox:star">★ 다시 볼 지문 '+star.length+'</button>':'')+'</div>'+
-      '<div class="muted" style="font-size:.8rem;margin:10px 0 6px">편 전체 (열린 지문을 섞어서)</div><div class="row">'+
-      parts.map(function(pt){var n=oxPool(pt).length;return n?'<button class="btn" data-ls="ox:part:'+esc(pt)+'">'+esc(sh(pt))+' '+n+'</button>':'';}).join("")+'</div>'):'')+
     (star.length?fold("oxstarlist","minbeop-ox-star","다시 볼 지문",star.length+'개','<ul class="oxsl">'+
       star.map(function(x){return '<li><b>제'+x.n+'회 문'+x.k+'</b> <span class="muted">('+(x.o?'O':'X')+')</span> '+esc(x.t.length>70?x.t.slice(0,70)+'…':x.t)+'<button class="link" data-oxun="'+esc(x.id)+'">지우기</button></li>';}).join("")+
       '</ul><div class="row"><button class="btn" id="oxstarrun">다시 볼 지문 풀기</button></div>'):'')+'</div>';}
